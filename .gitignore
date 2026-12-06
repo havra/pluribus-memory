@@ -1,0 +1,9 @@
+.env
+clients.json
+*.db
+*.db-wal
+*.db-shm
+*.bak
+*.bak-*
+__pycache__/
+backups/

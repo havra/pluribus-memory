@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily Pluribus backup at 03:50 America/Los_Angeles
+
+[Timer]
+OnCalendar=*-*-* 03:50:00
+Persistent=true
+Unit=pluribus-backup.service
+
+[Install]
+WantedBy=timers.target

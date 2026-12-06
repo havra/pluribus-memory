@@ -1,0 +1,13 @@
+[Unit]
+Description=Daily Pluribus SQLite backup (local + NAS)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Environment=PLURIBUS_HOME=/root/.hermes/pluribus
+Environment=PLURIBUS_DB=/root/.hermes/pluribus/pluribus.db
+ExecStart=/root/.hermes/pluribus/backup.sh
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6

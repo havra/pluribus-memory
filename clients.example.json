@@ -1,0 +1,8 @@
+{
+  "read": ["example-reader"],
+  "write": ["example-writer"],
+  "keys": {
+    "example-reader": "set-a-long-random-token-in-your-local-clients.json",
+    "example-writer": "set-a-different-long-random-token"
+  }
+}

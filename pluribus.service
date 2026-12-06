@@ -1,0 +1,33 @@
+[Unit]
+Description=Pluribus shared memory API (LAN-only)
+After=network-online.target pluribus-8692-allowlist.service
+Wants=network-online.target
+Requires=pluribus-8692-allowlist.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/.hermes/pluribus
+# Clean environment: only what this unit sets. Do not inherit gateway/WebUI secrets.
+Environment=HOME=/root
+Environment=LANG=C.UTF-8
+Environment=PATH=/root/.hermes/semantic/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+Environment=PLURIBUS_HOME=/root/.hermes/pluribus
+Environment=PLURIBUS_DB=/root/.hermes/pluribus/pluribus.db
+Environment=PLURIBUS_CLIENTS=/root/.hermes/pluribus/clients.json
+Environment=PLURIBUS_HOST=10.0.0.20
+Environment=PLURIBUS_PORT=8692
+Environment=PLURIBUS_WRITES=0
+Environment=PLURIBUS_VEC0=/root/.hermes/semantic/ext/vec0.so
+Environment=PLURIBUS_MODEL_DIR=/root/.hermes/semantic/models/minilm
+ExecStart=/root/.hermes/pluribus/run.sh
+Restart=on-failure
+RestartSec=3
+# SIGHUP reloads vault keys by name
+ExecReload=/bin/kill -HUP $MAINPID
+NoNewPrivileges=yes
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
