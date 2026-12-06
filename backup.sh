@@ -2,12 +2,12 @@
 # Consistent Pluribus backup: WAL checkpoint, VACUUM INTO, JSONL export, optional NAS copy.
 # Never prints secret values (the DB must not contain any).
 set -euo pipefail
-HOME_DIR="${PLURIBUS_HOME:-/root/.hermes/pluribus}"
+HOME_DIR="${PLURIBUS_HOME:-/opt/pluribus}"
 DB="${PLURIBUS_DB:-$HOME_DIR/pluribus.db}"
 LOCAL="${HOME_DIR}/backups"
 KEEP_LOCAL="${PLURIBUS_BACKUP_KEEP_LOCAL:-7}"
-NAS_HOST="${PLURIBUS_NAS_HOST:-synology-vault}"
-NAS_DIR="${PLURIBUS_NAS_DIR:-/volume1/share/pluribus-backups}"
+NAS_HOST="${PLURIBUS_NAS_HOST:-backup-nas.example.com}"
+NAS_DIR="${PLURIBUS_NAS_DIR:-/srv/backups/pluribus}"
 STAMP="$(date +%Y%m%d-%H%M-PST)"
 umask 077
 mkdir -p "$LOCAL"
@@ -20,7 +20,7 @@ if [ ! -f "$DB" ]; then
 fi
 
 # checkpoint then vacuum into a new file (opens without -wal)
-/root/.hermes/semantic/venv/bin/python - "$DB" "$DEST/pluribus.db" << 'PY'
+python3 - "$DB" "$DEST/pluribus.db" << 'PY'
 import os, sqlite3, sys, json
 src, dest = sys.argv[1], sys.argv[2]
 con = sqlite3.connect(src, timeout=30)
@@ -48,12 +48,10 @@ print("wal_beside", os.path.exists(dest + "-wal"))
 dcon.close()
 PY
 
-# unit + nft + non-secret config
+# unit files (do not copy client keys or firewall allowlists)
 cp -a /etc/systemd/system/pluribus.service "$DEST/" 2>/dev/null || true
-cp -a /etc/systemd/system/pluribus-8692-allowlist.service "$DEST/" 2>/dev/null || true
-cp -a "$HOME_DIR/pluribus-8692-allowlist.nft" "$HOME_DIR/clients.json" "$DEST/" 2>/dev/null || true
 # first backup (or force) includes a pointer to the shared MiniLM path, not a second 90MiB copy every day
-printf '%s\n' "model_dir=/root/.hermes/semantic/models/minilm" > "$DEST/MODEL_PATH.txt"
+printf '%s\n' "model_dir=/opt/pluribus/models/minilm" > "$DEST/MODEL_PATH.txt"
 
 # prune local dated dirs, keep last N
 ls -1d "$LOCAL"/pluribus-*-PST 2>/dev/null | sort | head -n -"$KEEP_LOCAL" | while read -r old; do
@@ -66,7 +64,7 @@ echo "LOCAL_BACKUP=$DEST"
 if [ "${PLURIBUS_SKIP_NAS:-0}" != "1" ]; then
   if ssh -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=yes "$NAS_HOST" \
       "mkdir -p '$NAS_DIR' && chmod 700 '$NAS_DIR'"; then
-    # Synology sshd may not offer the scp/sftp subsystem; stream a tar instead.
+    # Some NAS sshd setups may not offer the scp/sftp subsystem; stream a tar instead.
     leaf=$(basename "$DEST")
     parent=$(dirname "$DEST")
     if tar -C "$parent" -cf - "$leaf" | ssh -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=yes "$NAS_HOST"         "tar -C '$NAS_DIR' -xf -"; then

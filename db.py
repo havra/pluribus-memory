@@ -15,10 +15,10 @@ from pathlib import Path
 
 import numpy as np
 
-HOME = Path(os.environ.get("PLURIBUS_HOME", "/root/.hermes/pluribus"))
+HOME = Path(os.environ.get("PLURIBUS_HOME", "/opt/pluribus"))
 DB_PATH = os.environ.get("PLURIBUS_DB", str(HOME / "pluribus.db"))
-EXT_PATH = os.environ.get("PLURIBUS_VEC0", "/root/.hermes/semantic/ext/vec0.so")
-MODEL_DIR = os.environ.get("PLURIBUS_MODEL_DIR", "/root/.hermes/semantic/models/minilm")
+EXT_PATH = os.environ.get("PLURIBUS_VEC0", "/opt/pluribus/ext/vec0.so")
+MODEL_DIR = os.environ.get("PLURIBUS_MODEL_DIR", "/opt/pluribus/models/minilm")
 DIM = 384
 SCHEMA_VERSION = 1
 EMBED_MODEL = "all-MiniLM-L6-v2"

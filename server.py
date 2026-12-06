@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pluribus LAN memory API: REST /v1 + streamable HTTP MCP /mcp. Bind Hermes only."""
+"""Pluribus LAN memory API: REST /v1 + streamable HTTP MCP /mcp. Bind the local host only."""
 from __future__ import annotations
 
 import contextvars
